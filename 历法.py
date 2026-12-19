@@ -5,6 +5,10 @@ from vendor.lunar_python.lunar_python.util import ShouXingUtil
 
 天干 = "甲乙丙丁戊己庚辛壬癸"
 地支 = "子丑寅卯辰巳午未申酉戌亥"
+节气序: tuple[str, ...] = (
+    "冬至", "小寒", "大寒", "立春", "雨水", "惊蛰", "春分", "清明", "谷雨", "立夏", "小满", "芒种",
+    "夏至", "小暑", "大暑", "立秋", "处暑", "白露", "秋分", "寒露", "霜降", "立冬", "小雪", "大雪",
+)
 中气月将 = {"雨水": "亥", "春分": "戌", "谷雨": "酉", "小满": "申", "夏至": "未", "大暑": "午", "处暑": "巳", "秋分": "辰", "霜降": "卯", "小雪": "寅", "冬至": "丑", "DONG_ZHI": "丑", "大寒": "子"}
 节月 = {"大雪": 1, "DA_XUE": 1, "小寒": 2, "XIAO_HAN": 2, "立春": 3, "LI_CHUN": 3, "惊蛰": 4, "JING_ZHE": 4, "清明": 5, "立夏": 6, "芒种": 7, "小暑": 8, "立秋": 9, "白露": 10, "寒露": 11, "立冬": 12}
 
@@ -36,20 +40,25 @@ def 时支(时刻: datetime) -> str:
     return 地支[(时刻.hour + 1) // 2 % 12]
 
 
+def 大统节气(年: int) -> list[tuple[float, str]]:
+    岁实 = Fraction("365.2425")
+    冬至 = Fraction("2226545.5375") + (年 - 1384) * 岁实
+    return [(float(冬至 + 序 * 岁实 / 24), 名) for 序, 名 in enumerate(节气序)]
+
+
 def 历书中气(时刻: datetime) -> list[tuple[float, str]]:
+    if 1384 <= 时刻.year < 1645:
+        节气 = 大统节气(时刻.year) + 大统节气(时刻.year + 1)
+        return [(气日, 中气月将[名]) for 气日, 名 in 节气 if 名 in 中气月将]
+    if not 1106 <= 时刻.year < 1136:
+        return []
     已过: list[tuple[float, str]] = []
     for 年 in (时刻.year, 时刻.year + 1):
-        if 1106 <= 时刻.year < 1136:
-            天, 余 = divmod((28613460 + 年 - 1100) * 2662626 % 437400, 7290)
-            日期 = date(年 - 1, 12, 1)
-            日期 += timedelta(days=((15 + 天) - (日期.toordinal() + 14)) % 60)
-            冬至 = Fraction(2 * 日期.toordinal() + 3442849, 2) + Fraction(余, 7290)
-            气策 = 15 + Fraction(6371, 29160)
-        elif 1384 <= 时刻.year < 1645:
-            冬至 = Fraction("2226545.5375") + (年 - 1384) * Fraction("365.2425")
-            气策 = Fraction("365.2425") / 24
-        else:
-            return []
+        天, 余 = divmod((28613460 + 年 - 1100) * 2662626 % 437400, 7290)
+        日期 = date(年 - 1, 12, 1)
+        日期 += timedelta(days=((15 + 天) - (日期.toordinal() + 14)) % 60)
+        冬至 = Fraction(2 * 日期.toordinal() + 3442849, 2) + Fraction(余, 7290)
+        气策 = 15 + Fraction(6371, 29160)
         已过.extend((float(冬至 + 2 * 序 * 气策), 支) for 序, 支 in enumerate("丑子亥戌酉申未午巳辰卯寅"))
     return 已过
 
