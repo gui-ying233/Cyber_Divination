@@ -360,3 +360,165 @@ class 古籍局例(unittest.TestCase):
         self.assertIn("震3宫 地盘丁 天盘天蓬乙 休门 六合", 输出)
         self.assertIn("中5宫 地盘壬 天盘天冲丁", 输出)
         self.assertIn("兑7宫 地盘庚 天盘天禽壬 景门 九天", 输出)
+
+    # 《奇门遁甲统宗》卷2〈直符加时干法〉〈直使加时支法〉阳一局前三时同《演义》，续举丁卯，地丁在七，天蓬加七，休门加四。公历取等价输入。 https://commons.wikimedia.org/wiki/File:NLC416-12jh003951-48665_奇門遁甲統宗.pdf?page=45 https://commons.wikimedia.org/wiki/File:NLC416-12jh003951-48665_奇門遁甲統宗.pdf?page=46
+    def test_统宗阳一局丁卯(self):
+        输出 = 运行("奇门遁甲.py", "1\n1\n2024 01 01 06\n")
+        self.assertIn("阳遁1局", 输出)
+        self.assertIn("丁卯时，旬首甲子戊", 输出)
+        self.assertIn("值符：天蓬7宫，值使：休门4宫", 输出)
+        self.assertIn("兑7宫 地盘丁 天盘天蓬", 输出)
+
+    # 《奇门遁甲统宗》卷3〈直符直使演卦例〉阳一局甲戌旬辛巳时，地下直符在坤二，天上直使在离九，合火地晋。公历取等价输入，只核演卦所用两宫。 https://commons.wikimedia.org/wiki/File:NLC416-12jh003951-48665_奇門遁甲統宗.pdf?page=81
+    def test_统宗阳一局辛巳演卦(self):
+        输出 = 运行("奇门遁甲.py", "1\n1\n2024 01 02 10\n")
+        self.assertIn("阳遁1局", 输出)
+        self.assertIn("辛巳时，旬首甲戌己", 输出)
+        self.assertIn("坤2宫 地盘己", 输出)
+        self.assertIn("值使：死门9宫", 输出)
+
+    # 《奇门遁甲统宗》卷3〈门方演卦例〉复举阳一局丁卯，休门到巽四同卷2，余七门如死门到乾六、伤门到兑七，与《演义》转盘不同。 https://commons.wikimedia.org/wiki/File:NLC416-12jh003951-48665_奇門遁甲統宗.pdf?page=82
+
+    # 《奇门元灵经》卷上〈奇门起例〉芒种下元癸亥日丙辰时，与〈八门直事〉闰四月廿九西行见殡丧同盘，合核一次。
+    # 未载年，按闰月、日序、干支和节局反推取1648-06-19。天禽加兑，死门借坤加兑，原记自城南向西行。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=11 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=19 https://commons.wikimedia.org/wiki/File:NTL-9900007901_奇門元靈經.pdf?page=12
+    def test_元灵经芒种西行(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n1648 06 19 08\n")
+        self.assertIn("芒种下元，阳遁9局", 输出)
+        self.assertIn("癸亥日，丙辰时，旬首甲寅癸", 输出)
+        self.assertIn("值符：天禽7宫，值使：死门7宫", 输出)
+        for 宫, 干 in enumerate("己庚辛壬癸丁丙乙戊", 1):
+            self.assertIn(f"{宫}宫 地盘{干}", 输出)
+        self.assertIn("兑7宫 地盘丙 天盘天禽癸 死门", 输出)
+
+    # 《奇门元灵经》卷上〈奇门起例〉霜降后甲寅日辛未，阴八局，艮戊加中辛，生门加坎。取等价日，按原文天任入中用飞星，只核地盘和符使。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=11 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=12
+    def test_元灵经霜降天任入中(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n2009 11 05 14\n")
+        self.assertIn("霜降中元，阴遁8局", 输出)
+        self.assertIn("甲寅日，辛未时，旬首甲子戊", 输出)
+        self.assertIn("值符：天任5宫，值使：生门1宫", 输出)
+        for 宫, 干 in enumerate("丙丁癸壬辛庚己戊乙", 1):
+            self.assertIn(f"{宫}宫 地盘{干}", 输出)
+        self.assertIn("中5宫 地盘辛 天盘天任戊", 输出)
+
+    # 《奇门元灵经》卷上〈八门直事〉崇祯辛巳四月十八癸亥日亥时问兵，得冲、伤，宜出东方，记当夜大破之。
+    # 原日1641-05-27四法均得小满下元阳八，与两本所载立夏下元阳七不合。时干癸由日干推出，取同干支、同原载节局的等价日核伏吟。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=20 https://commons.wikimedia.org/wiki/File:NTL-9900007901_奇門元靈經.pdf?page=13
+    def test_元灵经立夏问兵(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n2009 05 18 22\n")
+        self.assertIn("立夏下元，阳遁7局", 输出)
+        self.assertIn("癸亥日，癸亥时，旬首甲寅癸", 输出)
+        self.assertIn("值符：天冲3宫，值使：伤门3宫", 输出)
+        self.assertIn("震3宫 地盘癸 天盘天冲癸 伤门", 输出)
+
+    # 《奇门元灵经》卷上占等第，前例题立夏中元阴遁一局，与该书阳遁节序不合。次例秋分中元丁亥乙巳，天辅、六丁俱在艮八，断三等。公历取等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=50
+    def test_元灵经秋分等第(self):
+        输出 = 运行("奇门遁甲.py", "1\n1\n2000 09 26 10\n")
+        self.assertIn("秋分中元，阴遁1局", 输出)
+        self.assertIn("丁亥日，乙巳时", 输出)
+        self.assertIn("艮8宫 地盘庚 天盘天辅丁", 输出)
+
+    # 《奇门元灵经》卷上〈占殿试甲第〉戊年正月立春丙辛日乙未，阳八局，芮七死三，日丙在六、岁戊在四，断三甲后。公历取戊年正月节内等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=51
+    def test_元灵经立春殿试(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n2028 02 11 14\n")
+        self.assertIn("立春上元，阳遁8局", 输出)
+        self.assertIn("丙寅日，乙未时", 输出)
+        self.assertIn("值符：天芮7宫，值使：死门3宫", 输出)
+        self.assertIn("乾6宫 地盘丙", 输出)
+        self.assertRegex(输出, r"巽4宫 .*天盘天.戊 ")
+
+    # 同篇复举戊年正月雨水上元己日丁卯，日己在一，景门、星奇同在震三，断二甲。公历取等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=51
+    def test_元灵经雨水殿试(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n2028 02 24 06\n")
+        self.assertIn("雨水上元，阳遁9局", 输出)
+        self.assertIn("己卯日，丁卯时", 输出)
+        self.assertIn("坎1宫 地盘己", 输出)
+        self.assertRegex(输出, r"震3宫 .*天盘天.丁 景门")
+
+    # 《奇门元灵经》卷上〈占升迁〉己年大寒上元丙申日乙未，开门在七，天辅带己到离九，主升。次例乙庚日丁巳与时干不合。公历取等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=53
+    def test_元灵经大寒升迁(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n1980 01 24 14\n")
+        self.assertIn("大寒上元，阳遁3局", 输出)
+        self.assertIn("丙申日，乙未时", 输出)
+        self.assertIn("值使：开门7宫", 输出)
+        self.assertIn("离9宫 地盘丁 天盘天辅己", 输出)
+
+    # 《奇门元灵经》卷上占上任，丁壬日阳一丙午坐北朝南，癸、杜在九主降调。阳四癸卯坐南朝北，天任临丁合休门、白虎主升。公历取等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=54
+    def test_元灵经上任南北两向(self):
+        南向 = 运行("奇门遁甲.py", "1\n2\n2000 03 10 12\n")
+        self.assertIn("阳遁1局", 南向)
+        self.assertIn("丁卯日，丙午时", 南向)
+        self.assertRegex(南向, r"离9宫 .*天盘天.癸 杜门")
+        北向 = 运行("奇门遁甲.py", "1\n2\n2000 01 05 06\n")
+        self.assertIn("阳遁4局", 北向)
+        self.assertIn("壬戌日，癸卯时", 北向)
+        self.assertRegex(北向, r"坎1宫 地盘丁 天盘天任. 休门 白虎")
+
+    # 《奇门元灵经》卷下〈占求财〉惊蛰中元丁壬日壬寅，坤二得天蓬、生门，辛加壬，断所得微。公历取等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=73
+    def test_元灵经惊蛰求财(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n2000 03 15 04\n")
+        self.assertIn("惊蛰中元，阳遁7局", 输出)
+        self.assertIn("壬申日，壬寅时", 输出)
+        self.assertIn("坤2宫 地盘壬 天盘天蓬辛 生门", 输出)
+
+    # 同篇立秋上元甲己日壬申，时干在地盘七宫，甲子戊、生门亦在七，断八月到手。未记具体事主，按演算取等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=74
+    def test_元灵经立秋求财(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n2000 08 19 16\n")
+        self.assertIn("立秋上元，阴遁2局", 输出)
+        self.assertIn("己酉日，壬申时，旬首甲子戊", 输出)
+        self.assertRegex(输出, r"兑7宫 地盘壬 天盘天.戊 生门")
+
+    # 《奇门元灵经》卷下〈占走失〉大寒中元乙庚日庚辰，时干在震三，六合在坎一，断有人潜藏。公历取等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=80
+    def test_元灵经大寒寻人(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n2000 01 28 08\n")
+        self.assertIn("大寒中元，阳遁9局", 输出)
+        self.assertIn("乙酉日，庚辰时", 输出)
+        self.assertRegex(输出, r"震3宫 .*天盘天.庚 ")
+        self.assertRegex(输出, r"坎1宫 .* 六合")
+
+    # 同页〈占失物〉大暑中元壬戌，甲子戊到三而不见玄武；转盘戊到三却见玄武，飞星戊到二。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=80 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=81
+
+    # 《奇门元灵经》卷下〈占伏兵有无〉大暑中元戊癸日戊午，天禽、死门俱加一宫，断无伏兵。公历取等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=105
+    def test_元灵经大暑伏兵(self):
+        输出 = 运行("奇门遁甲.py", "1\n2\n2000 07 29 12\n")
+        self.assertIn("大暑中元，阴遁1局", 输出)
+        self.assertIn("戊子日，戊午时", 输出)
+        self.assertIn("值符：天禽1宫，值使：死门1宫", 输出)
+
+    # 《奇门元灵经》卷下清明上元乙庚日丙子，天禽值符加坤丙，援兵取天英在离，六庚在乾，依天禽寄坤随天芮同转复核。公历取等价日。 https://commons.wikimedia.org/wiki/File:NLC416-12jh005343-45282_奇門元靈經.pdf?page=107
+    def test_元灵经清明援兵(self):
+        输出 = 运行("奇门遁甲.py", "1\n1\n2000 04 07 00\n")
+        self.assertIn("清明上元，阳遁4局", 输出)
+        self.assertIn("乙未日，丙子时", 输出)
+        self.assertIn("值符：天禽2宫", 输出)
+        self.assertRegex(输出, r"坤2宫 地盘丙 .*天禽")
+        self.assertRegex(输出, r"离9宫 .*天盘天英")
+        self.assertRegex(输出, r"乾6宫 .*天盘天.庚 ")
+
+    # 《南阳掌珍遁甲》三月丙午日壬辰时，清明下元阳七局，甲申起九宫，壬辰数到八，壬同甲辰在二。公历取等价日。 https://commons.wikimedia.org/wiki/File:CNTS-00047979064_南陽掌珍遁甲.pdf?page=48
+    def test_南阳掌珍清明下元(self):
+        输出 = 运行("奇门遁甲.py", "1\n1\n2000 04 18 08\n")
+        self.assertIn("清明下元，阳遁7局", 输出)
+        self.assertIn("丙午日，壬辰时，旬首甲申庚", 输出)
+        self.assertIn("离9宫 地盘庚", 输出)
+        self.assertIn("坤2宫 地盘壬", 输出)
+        self.assertIn("值符：天英2宫，值使：景门8宫", 输出)
+
+
+    # 《奇门遁甲启悟》「假如布全局」光绪乙未三月十一壬午日辛亥时，原载辰刻交清明，定气算在巳时，亥时均用上局。
+    # 原文「勾白在震、朱玄在巽」取八诈名，天芮带丙到震，未另记天禽。 https://commons.wikimedia.org/wiki/File:叢書集成三編022.pdf?page=647 https://commons.wikimedia.org/wiki/File:叢書集成三編022.pdf?page=648
+    def test_启悟光绪清明布全局(self):
+        输出 = 运行("奇门遁甲.py", "1\n3\n1895 04 05 22\n")
+        self.assertIn("清明上元，阳遁4局", 输出)
+        self.assertIn("壬午日，辛亥时，旬首甲辰壬", 输出)
+        self.assertIn("值符：天任7宫，值使：生门6宫", 输出)
+        for 宫位 in (
+            "坎1宫 地盘丁 天盘天辅戊 伤门 太阴",
+            "坤2宫 地盘丙 天盘天蓬丁 开门 九天",
+            "巽4宫 地盘戊 天盘天柱辛 死门 朱雀",
+            "中5宫 地盘己",
+            "乾6宫 地盘庚 天盘天冲乙 生门 螣蛇",
+            "兑7宫 地盘辛 天盘天任壬 休门 值符",
+            "艮8宫 地盘壬 天盘天英癸 杜门 六合",
+            "离9宫 地盘癸 天盘天心庚 惊门 九地",
+        ):
+            self.assertIn(宫位, 输出)
+        self.assertRegex(输出, r"(?m)^震3宫 地盘乙 天盘天芮丙.* 景门 勾陈$")
