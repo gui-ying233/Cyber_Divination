@@ -8,6 +8,17 @@ class 古籍命例(unittest.TestCase):
         输出 = 运行("四柱八字.py", "1925 01 30 09 36\n男\n1\n\n")
         self.assertIn("起运：顺行，1岁9月0日", 输出)
 
+    # 明万历戊寅本《三命通会》卷2〈论大运〉，离立春三日足一岁，增减一时折十日，公历取同节差。 https://commons.wikimedia.org/wiki/File:NCL-06589_1_三命通會.pdf?page=151
+    def test_三命通会大运零借(self):
+        for 日时, 起运 in (
+            ("2025 01 31 22", "1岁0月0日"),
+            ("2025 01 31 20", "1岁0月10日"),
+            ("2025 02 01 00", "0岁11月20日"),
+        ):
+            with self.subTest(日时=日时):
+                输出 = 运行("四柱八字.py", f"{日时}\n男\n2\n\n")
+                self.assertIn(f"起运：顺行，{起运}\n", 输出)
+
     # 《三命通会》卷2〈论小运〉原载男起丙寅顺行、女起壬申逆行。 https://commons.wikimedia.org/wiki/File:NLC416-13jh000156-94145_三命通會.pdf?page=120
     def test_三命通会男女定起小运(self):
         for 性别, 小运 in (("男", "丙寅 丁卯"), ("女", "壬申 辛未")):
@@ -28,10 +39,31 @@ class 古籍命例(unittest.TestCase):
         self.assertIn("年柱：癸卯 正印，藏干：乙劫财", 输出)
         self.assertIn("时柱：乙亥 劫财，藏干：壬偏印 甲比肩\n", 输出)
 
+    # 《评注渊海子平》卷1〈论起大运法〉甲子正月初十生女，自初一立春逆数九日，三岁起乙丑；公历取同日序、节差。 https://commons.wikimedia.org/wiki/File:NLC416-15jh007754-99036_淵海子平_子平真詮.pdf?page=51
+    def test_渊海子平甲子年女运(self):
+        输出 = 运行("四柱八字.py", "1924 02 14 10\n女\n2\n\n")
+        self.assertIn("四柱：甲子 丙寅 ", 输出)
+        self.assertIn("起运：逆行，3岁0月0日\n", 输出)
+        self.assertIn("大运：乙丑 ", 输出)
+
     # 文渊阁本《名义考》卷2〈夜子时〉载有子初即属来日之法；沿用袁氏夜子例之日时演算。 https://commons.wikimedia.org/wiki/File:文淵閣四庫全書_0856冊.djvu?page=319 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=87
     def test_名义考子初换日(self):
         输出 = 运行("四柱八字.py", "1914 02 04 23 35\n2\n\n")
         self.assertIn("四柱：甲寅 丙寅 壬戌 庚子", 输出)
+
+    # 《新命理探原》〈推月法〉光绪三十二年正月十二子时例作丙午庚寅，按定气及北京时间立春在公历1906-02-05丑初，该日子时尚未交节。 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=73 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=74
+
+    # 《新命理探原》〈推月法〉例二，光绪三十二年腊月廿三辰时已交立春，按次年丁未、壬寅起柱。 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=74
+    def test_袁氏丙午腊月交立春(self):
+        输出 = 运行("四柱八字.py", "1907 02 05 08\n\n")
+        self.assertIn("四柱：丁未 壬寅 ", 输出)
+
+    # 《新命理探原》〈推月法〉例三、四，光绪三十四年正月初四巳、未时分在立春前后，年、月柱依次为丁未癸丑与戊申甲寅。 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=74 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=75
+    def test_袁氏戊申正月立春前后(self):
+        节前 = 运行("四柱八字.py", "1908 02 05 10\n\n")
+        节后 = 运行("四柱八字.py", "1908 02 05 14\n\n")
+        self.assertIn("四柱：丁未 癸丑 ", 节前)
+        self.assertIn("四柱：戊申 甲寅 ", 节后)
 
     # 《新命理探原》〈起大运法〉第一例，壬子正月初九辰时男，原书按时辰折三岁欠十日。 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=83
     def test_袁氏阳男顺运(self):
@@ -81,6 +113,87 @@ class 古籍命例(unittest.TestCase):
         self.assertIn("四柱：癸丑 乙丑 辛酉 己亥", 输出)
         self.assertIn("起运：顺行，0岁0月5日", 输出)
         self.assertIn("大运：丙寅 丁卯 戊辰 己巳 庚午 辛未 壬申 癸酉", 输出)
+
+    # 《新命理探原》〈起小运法附夜子时说〉例四，民国3年正月初十夜子时坤造，以当日夜子时交立春，逆数节差为零。 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=90
+    def test_袁氏交立春后夜子坤造(self):
+        输出 = 运行("四柱八字.py", "1914 02 04 23 35\n1\n女\n2\n\n")
+        self.assertIn("四柱：甲寅 丙寅 辛酉 庚子", 输出)
+        self.assertIn("起运：逆行，0岁0月0日", 输出)
+        self.assertIn("大运：乙丑 甲子 癸亥 壬戌 辛酉 庚申 己未 戊午", 输出)
+
+    # 《新命理探原》〈推命宫法〉民国13年三月十六、十七两例，历日对应公历4月19、20日，日柱为戊辰、己巳；原书作戊戌、己亥，后篇仍重录戊戌。 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=108 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=109 https://commons.wikimedia.org/wiki/File:NCL-000002203_新命理探原.pdf?page=114
+
+    # 《命理探源》卷上丙午正月初九午时男命，折十岁欠三十日；历日对应道光二十六年。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=60 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=61
+    def test_袁氏道光丙午立春后乾造(self):
+        输出 = 运行("四柱八字.py", "1846 02 04 12\n男\n2\n\n")
+        self.assertIn("四柱：丙午 庚寅 乙丑 壬午\n", 输出)
+        self.assertIn("起运：顺行，9岁11月0日\n", 输出)
+        self.assertIn("大运：辛卯 壬辰 癸巳 甲午 乙未 丙申 丁酉 戊戌\n", 输出)
+
+    # 《命理探源》卷上丙午腊月十九戌时女命，已交立春用丁未年，折十岁欠四十日。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=61 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=62
+    def test_袁氏道光丙午腊月立春后坤造(self):
+        输出 = 运行("四柱八字.py", "1847 02 04 20\n女\n2\n\n")
+        self.assertIn("四柱：丁未 壬寅 庚午 丙戌\n", 输出)
+        self.assertIn("起运：顺行，9岁10月20日\n", 输出)
+        self.assertIn("大运：癸卯 甲辰 乙巳 丙午 丁未 戊申 己酉 庚戌\n", 输出)
+
+    # 《命理探源》卷上丁卯正月初一子时男命，逆数至立春五时，折一岁欠三百一十日；公历取符合原例的1867年。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=62
+    def test_袁氏丁卯正月阴男(self):
+        输出 = 运行("四柱八字.py", "1867 02 05 00\n男\n2\n\n")
+        self.assertIn("四柱：丁卯 壬寅 丙辰 戊子\n", 输出)
+        self.assertIn("起运：逆行，0岁1月20日\n", 输出)
+        self.assertIn("大运：辛丑 庚子 己亥 戊戌 丁酉 丙申 乙未 甲午\n", 输出)
+
+    # 《命理探源》卷上道光二十六年腊月十九申时坤造。前月十九为小寒，十一月为小月，两日实际相距二十九日，书作三十日。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=62 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=63 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=77
+    def test_袁氏道光丙午腊月立春前坤造(self):
+        输出 = 运行("四柱八字.py", "1847 02 04 16\n女\n2\n\n")
+        self.assertIn("四柱：丙午 辛丑 庚午 甲申\n", 输出)
+        self.assertIn("大运：庚子 己亥 戊戌 丁酉 丙申 乙未 甲午 癸巳\n", 输出)
+
+    # 《命理探源》卷上同治三年六月十五寅时乾造，起运七岁欠六十日。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=72
+    def test_袁氏同治三年乾造(self):
+        输出 = 运行("四柱八字.py", "1864 07 18 04\n男\n2\n\n")
+        self.assertIn("四柱：甲子 辛未 甲申 丙寅\n", 输出)
+        self.assertIn("起运：顺行，6岁10月0日\n", 输出)
+        self.assertIn("大运：壬申 癸酉 甲戌 乙亥 丙子 丁丑 戊寅 己卯\n", 输出)
+
+    # 《命理探源》卷上光绪五年三月十二戌时坤造，起运一岁欠一百六十日。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=74
+    def test_袁氏光绪五年坤造(self):
+        输出 = 运行("四柱八字.py", "1879 04 03 20\n女\n2\n\n")
+        self.assertIn("四柱：己卯 丁卯 丙辰 戊戌\n", 输出)
+        self.assertIn("起运：顺行，0岁6月20日\n", 输出)
+        self.assertIn("大运：戊辰 己巳 庚午 辛未 壬申 癸酉 甲戌 乙亥\n", 输出)
+
+    # 《命理探源》卷上宣统三年四月廿九酉时坤造，起运三岁多一百七十日。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011647-5318_命理探源.pdf?page=75
+    def test_袁氏宣统三年坤造(self):
+        输出 = 运行("四柱八字.py", "1911 05 27 18\n女\n2\n\n")
+        self.assertIn("四柱：辛亥 癸巳 丁酉 己酉\n", 输出)
+        self.assertIn("起运：顺行，3岁5月20日\n", 输出)
+        self.assertIn("大运：甲午 乙未 丙申 丁酉 戊戌 己亥 庚子 辛丑\n", 输出)
+
+    # 《子平命术要诀》〈推年法〉的丙申年两例将前、后一年写成乙丑、丁卯，当为乙未、丁酉。 https://commons.wikimedia.org/wiki/File:NLC416-13jh000981-42624_子平命術要訣.pdf?page=16
+
+    # 《子平命术要诀》〈推大运法〉式1，丙申十月十八日申时男命，1896年与所载朔日、节差相合，折四岁九月。 https://commons.wikimedia.org/wiki/File:NLC416-13jh000981-42624_子平命術要訣.pdf?page=18
+    def test_邹氏丙申年男运(self):
+        输出 = 运行("四柱八字.py", "1896 11 22 16\n男\n2\n\n")
+        self.assertIn("四柱：丙申 己亥 己卯 壬申\n", 输出)
+        self.assertIn("起运：顺行，4岁9月0日\n", 输出)
+        self.assertIn("大运：庚子 辛丑 壬寅 癸卯 甲辰 乙巳 丙午 丁未\n", 输出)
+
+    # 《子平命术要诀》〈推大运法〉式2，同一日时改女，原书折五岁五十日。 https://commons.wikimedia.org/wiki/File:NLC416-13jh000981-42624_子平命術要訣.pdf?page=18 https://commons.wikimedia.org/wiki/File:NLC416-13jh000981-42624_子平命術要訣.pdf?page=19
+    def test_邹氏丙申年女运(self):
+        输出 = 运行("四柱八字.py", "1896 11 22 16\n女\n2\n\n")
+        self.assertIn("四柱：丙申 己亥 己卯 壬申\n", 输出)
+        self.assertIn("起运：逆行，5岁1月20日\n", 输出)
+        self.assertIn("大运：戊戌 丁酉 丙申 乙未 甲午 癸巳 壬辰 辛卯\n", 输出)
+
+    # 《子平命术要诀》〈八字生尅格式〉以上一例四柱列十神及藏干。 https://commons.wikimedia.org/wiki/File:NLC416-13jh000981-42624_子平命術要訣.pdf?page=19
+    def test_邹氏丙申例十神藏干(self):
+        输出 = 运行("四柱八字.py", "1896 11 22 16\n\n")
+        self.assertIn("年柱：丙申 正印，藏干：庚伤官 壬正财 戊劫财\n", 输出)
+        self.assertIn("月柱：己亥 比肩，藏干：壬正财 甲正官\n", 输出)
+        self.assertIn("日柱：己卯 日主，藏干：乙七杀\n", 输出)
+        self.assertIn("时柱：壬申 正财，藏干：庚伤官 壬正财 戊劫财\n", 输出)
 
     # 《韦千里命学讲义》卷1〈起例问答〉，丁酉正月初二立春后亥时用丁酉，立春前酉时仍丙申。 https://commons.wikimedia.org/wiki/File:NLC416-01jh000368-10155_韋千里命學講義.pdf?page=19
     def test_韦氏立春前后年柱(self):
@@ -184,11 +297,167 @@ class 古籍命例(unittest.TestCase):
         self.assertIn("四柱：丁亥 庚戌 己巳 庚午", 输出)
         self.assertIn("大运：己酉 戊申 丁未 丙午 乙巳 甲辰 癸卯", 输出)
 
+    # 《滴天髓阐微》卷2〈官杀〉任铁樵自载乾隆三十八年四月十八辰时及四柱、大运，袁序作廿八年，与年柱及正文不合。 https://commons.wikimedia.org/wiki/File:SSID-11335994_滴天髓闡微.pdf?page=210 https://commons.wikimedia.org/wiki/File:SSID-11335994_滴天髓闡微.pdf?page=5
+    def test_滴天髓任铁樵自造(self):
+        输出 = 运行("四柱八字.py", "1773 06 07 08\n男\n3\n\n")
+        self.assertIn("四柱：癸巳 戊午 丙午 壬辰\n", 输出)
+        self.assertIn("大运：丁巳 丙辰 乙卯 甲寅 癸丑 壬子 辛亥 庚戌\n", 输出)
+
+    # 《命谱》卷1孔子，载周灵王二十一年夏历八月廿八日申时及四柱，公历日期早于脚本可输入的年份。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=76
+
+    # 《命谱》卷1光武帝，《后汉书》仅载甲子夜，袁氏取寅时，并列子时异盘。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=89 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=90
+
+    # 《命谱》卷1张道陵，引《天师世家》只载建武十年正月十五夜，排盘另取子时。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=98 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=99
+
+    # 《命谱》卷1关羽，生时由碑记所述生平推为申时，所载延熹三年六月廿四按朔闰表为丙辰日，原盘作戊午日。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=106
+
+    # 《命谱》卷1诸葛亮，以《名人生日表》与年谱、墓志互补年月日，巳时由生平推得。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=116 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=117
+
+    # 《命谱》卷1石崇，两书所载纪年互异，袁氏取年谱的己巳年，并据《三命通会》月日时所载重排。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=133 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=134 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=136 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=137
+    # def test_命谱石崇(self):
+    #     输出 = 运行("四柱八字.py", "0249 08 04 08\n男\n3\n\n")
+    #     self.assertIn("四柱：己巳 辛未 甲午 戊辰\n", 输出)
+    #     self.assertIn("大运：庚午 己巳 戊辰 丁卯 丙寅 乙丑 甲子 癸亥\n", 输出)
+
+    # 《命谱》卷1陶弘景，《茅山志》记生于夏至之日未晓，丑时是袁氏据昼夜长短所推。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=142
+
+    # 《命谱》卷1张巡，景龙三年由卒年与年龄倒推，卯时据生平拟定。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=150
+    # def test_命谱张巡(self):
+    #     输出 = 运行("四柱八字.py", "0709 07 03 06\n男\n3\n\n")
+    #     self.assertIn("四柱：己酉 庚午 癸酉 乙卯\n", 输出)
+    #     self.assertIn("大运：己巳 戊辰 丁卯 丙寅 乙丑 甲子 癸亥 壬戌\n", 输出)
+
+    # 《命谱》卷2吕岩，《吕祖汇集》记贞元十四年四月十四日巳时。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=166 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=167
+    def test_命谱吕岩(self):
+        输出 = 运行("四柱八字.py", "0798 05 08 10\n男\n3\n\n")
+        self.assertIn("四柱：戊寅 丁巳 甲子 己巳\n", 输出)
+        self.assertIn("大运：戊午 己未 庚申 辛酉 壬戌 癸亥 甲子 乙丑\n", 输出)
+
+    # 《命谱》卷2范仲淹，端拱二年八月初二丑时，袁氏另注历代名人年谱所记干支有误。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=182 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=185
+    def test_命谱范仲淹(self):
+        输出 = 运行("四柱八字.py", "0989 09 09 02\n男\n3\n\n")
+        self.assertIn("四柱：己丑 癸酉 庚戌 丁丑\n", 输出)
+        self.assertIn("大运：壬申 辛未 庚午 己巳 戊辰 丁卯 丙寅 乙丑\n", 输出)
+
+    # 《命谱》卷2欧阳修，景德四年六月廿一日寅时，生辰见年谱。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=194 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=195
+    def test_命谱欧阳修(self):
+        输出 = 运行("四柱八字.py", "1007 08 12 04\n男\n3\n\n")
+        self.assertIn("四柱：丁未 戊申 乙卯 戊寅\n", 输出)
+        self.assertIn("大运：丁未 丙午 乙巳 甲辰 癸卯 壬寅 辛丑 庚子\n", 输出)
+
+    # 《命谱》卷2邵雍，大中祥符四年十二月廿五日戌时，生辰见《击壤集》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=203 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=204
+    def test_命谱邵雍(self):
+        输出 = 运行("四柱八字.py", "1012 01 27 20\n男\n3\n\n")
+        self.assertIn("四柱：辛亥 辛丑 甲子 甲戌\n", 输出)
+        self.assertIn("大运：庚子 己亥 戊戌 丁酉 丙申 乙未 甲午 癸巳\n", 输出)
+
+    # 《命谱》卷2王安石，天禧五年十一月十二日辰时，生辰见历代名人年谱。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=219 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=220
+    def test_命谱王安石(self):
+        输出 = 运行("四柱八字.py", "1021 12 24 08\n男\n3\n\n")
+        self.assertIn("四柱：辛酉 庚子 癸未 丙辰\n", 输出)
+        self.assertIn("大运：己亥 戊戌 丁酉 丙申 乙未 甲午 癸巳 壬辰\n", 输出)
+
+    # 《命谱》卷2释了元，袁氏据《高僧生卒表》改《三命通会》的年柱，再据原书日时干支求年月日时。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=233 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=234 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=236
+    # def test_命谱释了元(self):
+    #     输出 = 运行("四柱八字.py", "1032 07 05 02\n男\n3\n\n")
+    #     self.assertIn("四柱：壬申 丙午 己丑 乙丑\n", 输出)
+    #     self.assertIn("大运：丁未 戊申 己酉 庚戌 辛亥 壬子 癸丑 甲寅\n", 输出)
+
+    # 《命谱》卷2苏轼，景祐三年十二月十九日卯时，生辰与四柱见《东坡先生年谱》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=240
+    def test_命谱苏轼(self):
+        输出 = 运行("四柱八字.py", "1037 01 14 06\n男\n3\n\n")
+        self.assertIn("四柱：丙子 辛丑 癸亥 乙卯\n", 输出)
+        self.assertIn("大运：壬寅 癸卯 甲辰 乙巳 丙午 丁未 戊申 己酉\n", 输出)
+
+    # 《命谱》卷2黄庭坚，庆历五年六月十二日辰时，生辰见年谱。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=264
+    def test_命谱黄庭坚(self):
+        输出 = 运行("四柱八字.py", "1045 08 03 08\n男\n3\n\n")
+        self.assertIn("四柱：乙酉 癸未 丙寅 壬辰\n", 输出)
+        self.assertIn("大运：壬午 辛巳 庚辰 己卯 戊寅 丁丑 丙子 乙亥\n", 输出)
+
+    # 《命谱》卷3张邦昌，元丰四年七月十六日亥时，生辰据《三命通会》及名人生卒录。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=275 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=276
+    def test_命谱张邦昌(self):
+        输出 = 运行("四柱八字.py", "1081 08 29 22\n男\n3\n\n")
+        self.assertIn("四柱：辛酉 丙申 辛丑 己亥\n", 输出)
+        self.assertIn("大运：乙未 甲午 癸巳 壬辰 辛卯 庚寅 己丑 戊子\n", 输出)
+
+    # 《命谱》卷3秦桧，元祐五年十二月廿五日午时，命例见《三命通会》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=285
+    def test_命谱秦桧(self):
+        输出 = 运行("四柱八字.py", "1091 01 23 12\n男\n3\n\n")
+        self.assertIn("四柱：庚午 己丑 乙卯 壬午\n", 输出)
+        self.assertIn("大运：庚寅 辛卯 壬辰 癸巳 甲午 乙未 丙申 丁酉\n", 输出)
+
+    # 《命谱》卷3岳飞，崇宁二年二月十五日巳时，生辰见年谱。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=300
+    def test_命谱岳飞(self):
+        输出 = 运行("四柱八字.py", "1103 03 31 10\n男\n3\n\n")
+        self.assertIn("四柱：癸未 乙卯 甲子 己巳\n", 输出)
+        self.assertIn("大运：甲寅 癸丑 壬子 辛亥 庚戌 己酉 戊申 丁未\n", 输出)
+
+    # 《命谱》卷3朱熹，建炎四年九月十五日午时，生辰见年谱。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=312 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=313
+    def test_命谱朱熹(self):
+        输出 = 运行("四柱八字.py", "1130 10 25 12\n男\n3\n\n")
+        self.assertIn("四柱：庚戌 丙戌 甲寅 庚午\n", 输出)
+        self.assertIn("大运：丁亥 戊子 己丑 庚寅 辛卯 壬辰 癸巳 甲午\n", 输出)
+
+    # 《命谱》卷3真德秀，淳熙五年九月十五日卯时，生辰见年谱。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=326
+    def test_命谱真德秀(self):
+        输出 = 运行("四柱八字.py", "1178 11 03 06\n男\n3\n\n")
+        self.assertIn("四柱：戊戌 壬戌 乙亥 己卯\n", 输出)
+        self.assertIn("大运：癸亥 甲子 乙丑 丙寅 丁卯 戊辰 己巳 庚午\n", 输出)
+
+    # 《命谱》卷3谢枋得，宝庆二年二月廿四日亥时，生辰见《历代名人生卒录》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=334
+    def test_命谱谢枋得(self):
+        输出 = 运行("四柱八字.py", "1226 03 30 22\n男\n3\n\n")
+        self.assertIn("四柱：丙戌 辛卯 己酉 乙亥\n", 输出)
+        self.assertIn("大运：壬辰 癸巳 甲午 乙未 丙申 丁酉 戊戌 己亥\n", 输出)
+
+    # 《命谱》卷3文天祥，端平三年五月初二日子时，生辰见年谱。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=342
+    def test_命谱文天祥(self):
+        输出 = 运行("四柱八字.py", "1236 06 13 00\n男\n3\n\n")
+        self.assertIn("四柱：丙申 甲午 丁巳 庚子\n", 输出)
+        self.assertIn("大运：乙未 丙申 丁酉 戊戌 己亥 庚子 辛丑 壬寅\n", 输出)
+
+    # 《命谱》卷3陆秀夫，嘉熙二年十月初八日寅时，生辰见年谱。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=354 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=355
+    def test_命谱陆秀夫(self):
+        输出 = 运行("四柱八字.py", "1238 11 22 04\n男\n3\n\n")
+        self.assertIn("四柱：戊戌 癸亥 己酉 丙寅\n", 输出)
+        self.assertIn("大运：甲子 乙丑 丙寅 丁卯 戊辰 己巳 庚午 辛未\n", 输出)
+
+    # 《命谱》卷4赵孟頫，宝祐二年九月初十日巳时，生辰见《松雪斋集》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=360
+    def test_命谱赵孟頫(self):
+        输出 = 运行("四柱八字.py", "1254 10 29 10\n男\n3\n\n")
+        self.assertIn("四柱：甲寅 甲戌 己酉 己巳\n", 输出)
+        self.assertIn("大运：乙亥 丙子 丁丑 戊寅 己卯 庚辰 辛巳 壬午\n", 输出)
+
+    # 《命谱》卷4刘基，年谱仅记至大四年六月十五，袁氏据生平拟午时。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=368
+    # def test_命谱刘基(self):
+    #     输出 = 运行("四柱八字.py", "1311 07 09 12\n男\n3\n\n")
+    #     self.assertIn("四柱：辛亥 乙未 乙卯 壬午\n", 输出)
+    #     self.assertIn("大运：甲午 癸巳 壬辰 辛卯 庚寅 己丑 戊子 丁亥\n", 输出)
+
+    # 《命谱》卷4朱元璋，天历元年九月十八日未时，参《明史纪事本末》与《三命通会》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=381 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=382
+    def test_命谱朱元璋(self):
+        输出 = 运行("四柱八字.py", "1328 10 29 14\n男\n3\n\n")
+        self.assertIn("四柱：戊辰 壬戌 丁丑 丁未\n", 输出)
+        self.assertIn("大运：癸亥 甲子 乙丑 丙寅 丁卯 戊辰 己巳 庚午\n", 输出)
+
+    # 《命谱》卷4商辂，永乐十二年二月廿五日未时，生辰、四柱见《三命通会》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=399 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=400
+    def test_命谱商辂(self):
+        输出 = 运行("四柱八字.py", "1414 03 25 14\n男\n3\n\n")
+        self.assertIn("四柱：甲午 丁卯 己巳 辛未\n", 输出)
+        self.assertIn("大运：戊辰 己巳 庚午 辛未 壬申 癸酉 甲戌", 输出)
+
     # 《命谱》卷4王守仁，成化八年九月三十日亥时，生辰见《三命通会》，年月日时取公历回推。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=406
     def test_命谱王守仁(self):
         输出 = 运行("四柱八字.py", "1472 11 09 22\n男\n2\n\n")
         self.assertIn("四柱：壬辰 辛亥 癸亥 癸亥", 输出)
         self.assertIn("大运：壬子 癸丑 甲寅 乙卯 丙辰 丁巳 戊午 己未", 输出)
+
+    # 《命谱》卷4严嵩，成化十六年正月廿二日酉时，命例见《三命通会》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=415 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=416
+    def test_命谱严嵩(self):
+        输出 = 运行("四柱八字.py", "1480 03 12 18\n男\n3\n\n")
+        self.assertIn("四柱：庚子 己卯 癸卯 辛酉\n", 输出)
+        self.assertIn("大运：庚辰 辛巳 壬午 癸未 甲申 乙酉 丙戌 丁亥", 输出)
 
     # 《命谱》卷4杨继盛，正德十一年五月十七日辰时，生辰见年谱。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=422
     def test_命谱杨继盛(self):
@@ -201,6 +470,18 @@ class 古籍命例(unittest.TestCase):
         输出 = 运行("四柱八字.py", "1528 11 22 22\n男\n2\n\n")
         self.assertIn("四柱：戊子 癸亥 己巳 乙亥", 输出)
         self.assertIn("大运：甲子 乙丑 丙寅 丁卯 戊辰 己巳 庚午 辛未", 输出)
+
+    # 《命谱》卷5王肯堂，嘉靖二十八年九月十二日申时，生辰据《三命通会》及王氏著作。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=443 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=444
+    def test_命谱王肯堂(self):
+        输出 = 运行("四柱八字.py", "1549 10 12 16\n男\n3\n\n")
+        self.assertIn("四柱：己酉 甲戌 戊寅 庚申\n", 输出)
+        self.assertIn("大运：癸酉 壬申 辛未 庚午 己巳 戊辰 丁卯 丙寅", 输出)
+
+    # 《命谱》卷5董其昌，嘉靖三十四年正月十九日辰时，命例见《三命通会》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=465 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=466
+    def test_命谱董其昌(self):
+        输出 = 运行("四柱八字.py", "1555 02 20 08\n男\n3\n\n")
+        self.assertIn("四柱：乙卯 戊寅 乙卯 庚辰\n", 输出)
+        self.assertIn("大运：丁丑 丙子 乙亥 甲戌 癸酉 壬申 辛未 庚午", 输出)
 
     # 《命谱》卷5洪承畴，万历二十一年九月二十二日戌时，生辰见《三命通会》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=477
     def test_命谱洪承畴(self):
@@ -239,6 +520,12 @@ class 古籍命例(unittest.TestCase):
         输出 = 运行("四柱八字.py", "1654 05 04 10\n男\n2\n\n")
         self.assertIn("四柱：甲午 戊辰 戊申 丁巳", 输出)
         self.assertIn("大运：己巳 庚午 辛未 壬申 癸酉 甲戌 乙亥 丙子", 输出)
+
+    # 《命谱》卷6孝圣宪皇后，《皇室四谱》缺生时，袁氏补推为庚辰时。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=540 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=541
+    # def test_命谱孝圣宪皇后(self):
+    #     输出 = 运行("四柱八字.py", "1693 01 01 08\n女\n3\n\n")
+    #     self.assertIn("四柱：壬申 壬子 庚午 庚辰\n", 输出)
+    #     self.assertIn("大运：辛亥 庚戌 己酉 戊申 丁未 丙午 乙巳 甲辰", 输出)
 
     # 《命谱》卷6乾隆，康熙五十年八月十三日子时，生卒见《皇室四谱》。 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=546 https://commons.wikimedia.org/wiki/File:NLC416-07jh011618-5225_命譜.pdf?page=547
     def test_命谱乾隆(self):

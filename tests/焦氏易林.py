@@ -35,6 +35,17 @@ class 古籍占例(unittest.TestCase):
         self.assertIn("解之大壯", 输出)
         self.assertIn("驕胡火形造惡作凶無所能成還自滅身", 输出)
 
+    # 大业堂刊本《焦氏易林》卷首〈刊焦氏易林说〉载马燐筮得讼之随，所引林辞与文渊阁本同。 https://commons.wikimedia.org/wiki/File:NLC892-411999029163-148465_焦氏易林_第1冊.pdf?page=13
+    def test_马燐讼之随(self):
+        输出 = 运行("焦氏易林.py", "1\n讼 随\n")
+        self.assertIn("訟之隨\n", 输出)
+        self.assertIn("甲乙丙丁俱歸我庭三丑六子入門見母", 输出)
+
+    # 朱彝尊《明诗综》卷77金俊明条〈诗话〉载壬午秋筮焦氏易林得蛊之艮。 https://commons.wikimedia.org/wiki/File:NLC892-GBZX0301015758-297979_明詩綜_一百卷_第27冊.pdf?page=57
+    def test_金俊明蛊之艮(self):
+        输出 = 运行("焦氏易林.py", "1\n蛊 艮\n")
+        self.assertIn("蠱之艮\n", 输出)
+
     # 程迥《周易章句外编》记绍兴三十一年沈丞相筮得比之随，所引作「若悲雄雌」「与叔分离」，文渊阁本林辞作「雌雄苦悲」「与母分离」。 https://commons.wikimedia.org/wiki/File:文淵閣四庫全書_0012冊.djvu?page=619 https://commons.wikimedia.org/wiki/File:文淵閣四庫全書_0808冊.djvu?page=295
     def test_沈丞相比之随(self):
         输出 = 运行("焦氏易林.py", "1\n比 随\n")
@@ -95,6 +106,8 @@ class 古籍占例(unittest.TestCase):
                 日期 = date.fromisoformat(节日) + timedelta(days=序 * 6)
                 with self.subTest(日期=日期, 卦=卦):
                     self.assertIn(f"{卦}之乾\n", 运行("焦氏易林.py", f"3\n{日期}\n乾\n"))
+
+    # 国图《焦氏易林》卷首另载〈六十卦直日积分图〉，以一日八十分、每卦六日七分自复起推，和前页每卦六日的〈直日图例〉分列。 https://commons.wikimedia.org/wiki/File:NLC892-411999028959-160263_焦氏易林_第1冊.pdf?page=6
 
     # 国图《焦氏易林》〈笺释〉第19页首列二至二分四正卦，另有冬至逐日特例。此处检验春分震、夏至离、秋分兑。 https://commons.wikimedia.org/wiki/File:NLC416-06jh007397-1916_焦氏易林.pdf?page=19
     def test_笺释三分至四正(self):
@@ -163,12 +176,12 @@ class 古籍占例(unittest.TestCase):
         self.assertIn("值日变卦：訟", 输出)
         self.assertIn("第一筮变卦：履", 输出)
 
-    # 《易林元籥十测》影印第74～75页同例续言履爻变为乾，未标爻位，按两卦之差唯一反推第三爻。 https://commons.wikimedia.org/wiki/File:CADAL02032880_易林元籥十測.djvu?page=75
-    # def test_元籥履变乾(self):
-    #     输出 = 运行("焦氏易林.py", "5\n2023 12 22\n1\n3\n")
-    #     self.assertIn("值日变卦：訟", 输出)
-    #     self.assertIn("第一筮变卦：履", 输出)
-    #     self.assertIn("第二筮变卦：乾", 输出)
+    # 天一阁藏本《易林元籥十测》末页续冬至例，明记履三爻变为乾。 https://commons.wikimedia.org/wiki/File:Tianyige-330000-1705-0002252_焦氏易林十六卷_漢焦贛撰_易林元籥十測_明盛如林纂著_清刻本.pdf?page=307
+    def test_元籥履变乾(self):
+        输出 = 运行("焦氏易林.py", "5\n2023 12 22\n1\n3\n")
+        self.assertIn("值日变卦：訟", 输出)
+        self.assertIn("第一筮变卦：履", 输出)
+        self.assertIn("第二筮变卦：乾", 输出)
 
     # 《易林元籥十测》第75页连续举乾自初爻起一至六爻变，依次为姤、遯、否、观、剥、坤。 https://commons.wikimedia.org/wiki/File:CADAL02032880_易林元籥十測.djvu?page=75
     def test_元籥乾自初爻起变(self):
@@ -176,3 +189,17 @@ class 古籍占例(unittest.TestCase):
             with self.subTest(动爻数=动爻数):
                 六爻 = " ".join(["9"] * 动爻数 + ["7"] * (6 - 动爻数))
                 self.assertIn(f"乾之{之卦}\n", 运行("焦氏易林.py", f"1\n{六爻}\n"))
+
+    # 《大易通變》躋新堂本卷首〈占儀〉举上乾下坤、六爻皆少，得天地否，读否卦本辞。 https://commons.wikimedia.org/wiki/File:Harvard_drs_53238009_大易通變_v.1%28seq.1~seq.85%29：序、凡例、卷之一~卷之二.pdf?page=17
+    def test_通变否卦不动(self):
+        输出 = 运行("焦氏易林.py", "1\n8 8 8 7 7 7\n")
+        self.assertIn("否之否\n", 输出)
+
+    # 《大易通變》躋新堂本卷首〈占儀〉续举下坤初画老阴，坤变震，得天地否之天雷无妄。 https://commons.wikimedia.org/wiki/File:Harvard_drs_53238009_大易通變_v.1%28seq.1~seq.85%29：序、凡例、卷之一~卷之二.pdf?page=17
+    def test_通变否初爻变无妄(self):
+        输出 = 运行("焦氏易林.py", "1\n6 8 8 7 7 7\n")
+        self.assertIn("否之無妄\n", 输出)
+
+    # 《大易通變》躋新堂本卷2否之否作「秦為虎狼」，否之无妄作「天運循環」并标「補」，二辞均异于文渊阁四库本。 https://commons.wikimedia.org/wiki/File:Harvard_drs_53238009_大易通變_v.1%28seq.1~seq.85%29：序、凡例、卷之一~卷之二.pdf?page=54
+
+    # 《大易通變》躋新堂本卷首〈占儀〉另载逐节分卦，冬至坎一日、颐二日、中孚六日、复六日，与《笺释》的冬至分卦不同。 https://commons.wikimedia.org/wiki/File:Harvard_drs_53238009_大易通變_v.1%28seq.1~seq.85%29：序、凡例、卷之一~卷之二.pdf?page=19
